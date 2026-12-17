@@ -1,0 +1,47 @@
+name: Gemini API Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Prompt
+        required: true
+        default: سلام خودت را معرفی کن
+      model:
+        description: Gemini model
+        required: true
+        default: gemini-2.5-flash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Gemini Proxy
+        env:
+          PROXY_URL: ${{ secrets.GEMINI_PROXY_URL }}
+          PROXY_TOKEN: ${{ secrets.GEMINI_PROXY_TOKEN }}
+          PROMPT: ${{ inputs.prompt }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          python - <<'PY'
+          import os, requests
+
+          url = os.environ["PROXY_URL"].rstrip("/")
+          token = os.environ["PROXY_TOKEN"]
+          model = os.environ["MODEL"]
+          prompt = os.environ["PROMPT"]
+
+          r = requests.post(
+              f"{url}/v1beta/models/{model}:generateContent",
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json"
+              },
+              json={"contents":[{"parts":[{"text":prompt}]}]},
+              timeout=60
+          )
+
+          print("HTTP:", r.status_code)
+          print(r.text[:5000])
+          r.raise_for_status()
+          PY

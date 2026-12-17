@@ -1,0 +1,5 @@
+{
+  "name": "gemini-proxy-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17"
+}
